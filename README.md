@@ -83,6 +83,12 @@ uses.
   30 s), a proxy reload (reconnects in about 18 s), and a proxy powered off for about
   12 minutes (repair issue at the third failure, recovery about 28 s after the proxy
   returned, issue cleared by itself).
+- This branch: Home Assistant 2026.12, heater model HPTS-66 (firmware 6.0), one
+  ESPHome Bluetooth proxy. Verified there: the integration installs from a custom
+  repository, installs the pinned library, matches the `hpts66-6.0` profile and
+  polls. Mode writes, and the hot water remaining sensor against the tank's
+  behaviour over several days, were checked with the same library changes applied
+  by hand before this branch existed.
 - Not tested: other proxies, local USB adapters, whether a connect cancelled
   mid-way releases a proxy connection slot, recovery from a heater whose
   Bluetooth signal has stopped (that needs a button press), Home Assistant 2026.3 to
