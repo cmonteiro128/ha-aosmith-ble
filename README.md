@@ -5,6 +5,15 @@ speak Bluetooth Low Energy (the heater advertises as `iCOMM-AC000W037XXXXXX`, wh
 the tail is the serial number). It talks to the heater locally over Bluetooth. No
 cloud account is needed.
 
+> **This is the `hpts66-testing` branch of a fork.** It adds HPTS-66 (firmware 6.0)
+> support and an experimental hot water remaining sensor, and pins the library to
+> the matching test branch of
+> [brianthedavis/aosmith-ble](https://github.com/brianthedavis/aosmith-ble/tree/hpts66-testing).
+> To try it, add `https://github.com/brianthedavis/ha-aosmith-ble` as a custom
+> repository (category Integration) in place of the upstream one. Report results and
+> issues on this fork. The changes are proposed upstream; until they merge, this
+> branch does not get upstream updates.
+
 ## Disclaimer
 
 This is an independent, unofficial community project. It is not affiliated with,
@@ -110,6 +119,7 @@ appears if the heater accepts writes to it.
 | Power | `sensor` | Watts, as reported by the heater for whatever is running. See below. |
 | Energy | `sensor` | The heater's running total of that power, in kWh. See below. |
 | Hot water availability | `sensor` | Experimental and disabled by default: `low`, `medium`, `high`, or `unknown`. Attribute `raw` holds the number. See below. |
+| Hot water remaining | `sensor` | Experimental: percent of hot water left, estimated by the heater. Attributes `present_energy_level` and `total_energy_level` hold the raw numbers. See below. |
 
 Power and energy are the heater's own figures, not a meter. On the HPTS-50 the power
 reads a fixed 356 W while the compressor runs, 4500 W while an element runs (its
@@ -123,6 +133,15 @@ but has never been seen to fall, and it held at its highest level through a draw
 large enough to start the compressor, so it is coarse at best. The level names come
 from a third-party report. If you enable it, its history helps confirm what it
 means. Please report any `raw` value other than 0, 5 or 10.
+
+Hot water remaining is experimental. It is 100 × (1 − present ÷ total), from two
+values the heater reports. On an HPTS-66 they behave like the energy still needed to
+reheat the tank and the tank's capacity: the percentage falls slowly with standby
+loss and sharply a few minutes after a large draw, and climbs back at a steady rate
+while the compressor runs. The total changes scale from time to time, but the
+percentage carries across. The units are unverified, and the heater's own hot water
+availability does not follow it. Please report readings that do not match what the
+tank is doing, with the two raw attributes.
 
 The service `aosmith_ble.set_timed_mode` (fields `mode`: `electric` or `vacation`,
 and `days`) starts a timed mode directly on one or more water heater entities.

@@ -1,4 +1,4 @@
-"""The fault, days remaining, power, energy and hot water availability sensors."""
+"""The fault, days remaining, power, energy and hot water sensors."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from homeassistant.components.sensor import (
     SensorEntity,
     SensorStateClass,
 )
-from homeassistant.const import UnitOfEnergy, UnitOfPower, UnitOfTime
+from homeassistant.const import PERCENTAGE, UnitOfEnergy, UnitOfPower, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -23,6 +23,7 @@ from .entity import (
     KEY_ENERGY,
     KEY_FAULT,
     KEY_HOT_WATER_AVAILABILITY,
+    KEY_HOT_WATER_REMAINING,
     KEY_POWER,
     KEY_VACATION_DAYS_REMAINING,
     AOSmithEntity,
@@ -71,6 +72,8 @@ async def async_setup_entry(
         entities.append(AOSmithEnergySensor(coordinator))
     if KEY_HOT_WATER_AVAILABILITY in keys:
         entities.append(AOSmithHotWaterAvailabilitySensor(coordinator))
+    if KEY_HOT_WATER_REMAINING in keys:
+        entities.append(AOSmithHotWaterRemainingSensor(coordinator))
     async_add_entities(entities)
 
 
@@ -219,3 +222,56 @@ class AOSmithHotWaterAvailabilitySensor(AOSmithEntity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any] | None:
         raw = self._raw()
         return None if raw is None else {"raw": raw}
+
+
+class AOSmithHotWaterRemainingSensor(AOSmithEntity, SensorEntity):
+    """Experimental: hot water left, as 100 * (1 - present / total).
+
+    Both energy levels are read at trust PARTIAL from the same reply, so the
+    ratio is consistent even when the heater changes the total's scale between
+    polls. They behave like the energy still needed to reheat and the tank's
+    capacity; the units are unverified. The raw values stay attributes, since
+    their history is the evidence for promoting the fields.
+    """
+
+    _attr_native_unit_of_measurement = PERCENTAGE
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_suggested_display_precision = 0
+    _attr_translation_key = KEY_HOT_WATER_REMAINING
+
+    def __init__(self, coordinator: AOSmithCoordinator) -> None:
+        super().__init__(
+            coordinator,
+            KEY_HOT_WATER_REMAINING,
+            (FieldName.PRESENT_ENERGY_LEVEL, FieldName.TOTAL_ENERGY_LEVEL),
+            Trust.PARTIAL,
+        )
+
+    def _levels(self) -> tuple[int | None, int | None]:
+        def as_int(name: FieldName) -> int | None:
+            value = self._value(name)
+            if isinstance(value, bool) or not isinstance(value, int):
+                return None
+            return value
+
+        return (
+            as_int(FieldName.PRESENT_ENERGY_LEVEL),
+            as_int(FieldName.TOTAL_ENERGY_LEVEL),
+        )
+
+    @property
+    @override
+    def native_value(self) -> float | None:
+        present, total = self._levels()
+        if present is None or not total:
+            return None
+        remaining = 100 * (1 - present / total)
+        return round(min(100.0, max(0.0, remaining)), 1)
+
+    @property
+    @override
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        present, total = self._levels()
+        if present is None and total is None:
+            return None
+        return {"present_energy_level": present, "total_energy_level": total}

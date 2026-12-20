@@ -65,6 +65,7 @@ ALL_KEYS = {
     "power": "sensor",
     "energy": "sensor",
     "hot_water_availability": "sensor",
+    "hot_water_remaining": "sensor",
 }
 
 
@@ -283,6 +284,60 @@ async def test_entities_need_trust_ok_except_availability(
     assert f"{PLACEHOLDER_ADDRESS}_hot_water_availability" in ids
 
 
+# Hot water remaining
+
+
+async def test_hot_water_remaining_is_enabled_and_computed(load_heater: Load) -> None:
+    heater = await load_heater(
+        state=make_feature_set(present_energy=1581, total_energy=6324)
+    )
+    state = heater.state("sensor", "hot_water_remaining")
+    assert float(state.state) == pytest.approx(75.0)
+    assert state.attributes["unit_of_measurement"] == "%"
+    assert state.attributes["state_class"] == "measurement"
+    assert state.attributes["present_energy_level"] == 1581
+    assert state.attributes["total_energy_level"] == 6324
+
+
+async def test_hot_water_remaining_follows_a_scale_change(load_heater: Load) -> None:
+    heater = await load_heater(
+        state=make_feature_set(present_energy=850, total_energy=6324)
+    )
+    assert float(heater.state("sensor", "hot_water_remaining").state) == (
+        pytest.approx(86.6)
+    )
+    # Same reply, other scale: the ratio, not either raw value, is the reading.
+    await heater.refresh(make_feature_set(present_energy=1241, total_energy=10302))
+    assert float(heater.state("sensor", "hot_water_remaining").state) == (
+        pytest.approx(88.0)
+    )
+
+
+@pytest.mark.parametrize(
+    ("present", "total", "expected"),
+    [(0, 6324, "100.0"), (7000, 6324, "0.0"), (100, 0, STATE_UNKNOWN)],
+)
+async def test_hot_water_remaining_bounds(
+    load_heater: Load, present: int, total: int, expected: str
+) -> None:
+    heater = await load_heater(
+        state=make_feature_set(present_energy=present, total_energy=total)
+    )
+    assert heater.state("sensor", "hot_water_remaining").state == expected
+
+
+async def test_hot_water_remaining_unknown_when_level_has_no_value(
+    load_heater: Load,
+) -> None:
+    heater = await load_heater()
+    later = make_feature_set()
+    later[FieldName.TOTAL_ENERGY_LEVEL] = dataclasses.replace(
+        later[FieldName.TOTAL_ENERGY_LEVEL], value=None
+    )
+    await heater.refresh(later)
+    assert heater.state("sensor", "hot_water_remaining").state == STATE_UNKNOWN
+
+
 # Number entities
 
 
@@ -400,8 +455,14 @@ async def test_entities_unavailable_when_update_fails(load_heater: Load) -> None
         ),
         (
             {},
-            {"power": None, "energy": None, "availability": None},
-            {"power", "energy", "hot_water_availability"},
+            {
+                "power": None,
+                "energy": None,
+                "availability": None,
+                "present_energy": None,
+                "total_energy": None,
+            },
+            {"power", "energy", "hot_water_availability", "hot_water_remaining"},
         ),
     ],
     ids=["full", "no_vacation_write", "no_electric", "no_writable_modes", "no_b27"],

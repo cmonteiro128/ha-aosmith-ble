@@ -49,12 +49,15 @@ def make_feature_set(
     power: int | None = 356,
     energy: int | None = 123_456,
     availability: HotWaterAvailability | int | None = HotWaterAvailability.HIGH,
+    present_energy: int | None = 1581,
+    total_energy: int | None = 6324,
     trusts: dict[FieldName, Trust] | None = None,
 ) -> FeatureSet:
     """A FeatureSet with the fields a PARTIAL poll returns. None omits a field.
 
-    Every field is graded OK except hot water availability, which is PARTIAL as
-    in the bundled profile; `trusts` overrides a field's grade.
+    Every field is graded OK except hot water availability and the two energy
+    levels, which are PARTIAL as in the bundled profile; `trusts` overrides a
+    field's grade.
     """
     if mode is None:
         mode = ModeWord(duration_days=0, mode=int(Mode.HEAT_PUMP))
@@ -68,8 +71,15 @@ def make_feature_set(
         FieldName.POWER_W: (power, False),
         FieldName.ENERGY_WH: (energy, False),
         FieldName.HOT_WATER_AVAILABILITY: (availability, False),
+        FieldName.PRESENT_ENERGY_LEVEL: (present_energy, False),
+        FieldName.TOTAL_ENERGY_LEVEL: (total_energy, False),
     }
-    grades = {FieldName.HOT_WATER_AVAILABILITY: Trust.PARTIAL, **(trusts or {})}
+    grades = {
+        FieldName.HOT_WATER_AVAILABILITY: Trust.PARTIAL,
+        FieldName.PRESENT_ENERGY_LEVEL: Trust.PARTIAL,
+        FieldName.TOTAL_ENERGY_LEVEL: Trust.PARTIAL,
+        **(trusts or {}),
+    }
     return {
         name: Feature(
             id=name,

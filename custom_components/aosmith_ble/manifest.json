@@ -10,11 +10,11 @@
   "codeowners": ["@stumpylog"],
   "config_flow": true,
   "dependencies": ["bluetooth_adapters"],
-  "documentation": "https://github.com/stumpylog/ha-aosmith-ble",
+  "documentation": "https://github.com/brianthedavis/ha-aosmith-ble/tree/hpts66-testing",
   "integration_type": "device",
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/stumpylog/ha-aosmith-ble/issues",
+  "issue_tracker": "https://github.com/brianthedavis/ha-aosmith-ble/issues",
   "loggers": ["aosmith_ble"],
-  "requirements": ["aosmith-ble~=0.2.0"],
-  "version": "0.1.0"
+  "requirements": ["aosmith-ble @ https://github.com/brianthedavis/aosmith-ble/archive/3f6345b1a070c3f4f00f7a76158755710ff22057.zip"],
+  "version": "0.1.1.dev1"
 }

@@ -30,7 +30,9 @@ def test_manifest_matches_spec() -> None:
     assert manifest["domain"] == "aosmith_ble"
     assert manifest["name"] == "A. O. Smith BLE"
     assert manifest["codeowners"] == ["@stumpylog"]
-    assert manifest["requirements"] == ["aosmith-ble~=0.2.0"]
+    assert manifest["requirements"] == [
+        "aosmith-ble @ https://github.com/brianthedavis/aosmith-ble/archive/3f6345b1a070c3f4f00f7a76158755710ff22057.zip"
+    ]
     assert manifest["dependencies"] == ["bluetooth_adapters"]
     assert manifest["bluetooth"] == [{"local_name": "iCOMM-*", "connectable": True}]
     assert manifest["config_flow"] is True

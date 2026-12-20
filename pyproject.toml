@@ -12,12 +12,15 @@ dependencies = []
 [dependency-groups]
 dev = [
   "aiousbwatcher>=1.1.2",
-  "aosmith-ble~=0.2.0",
+  "aosmith-ble",
   "prek",
   "pytest-homeassistant-custom-component",
   "ruff",
   "serialx>=1.14",
 ]
+
+[tool.uv]
+sources.aosmith-ble = { git = "https://github.com/brianthedavis/aosmith-ble", rev = "3f6345b1a070c3f4f00f7a76158755710ff22057" }
 
 [tool.ruff]
 target-version = "py314"

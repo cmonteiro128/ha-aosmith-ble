@@ -143,6 +143,17 @@
             "name": "Raw value"
           }
         }
+      },
+      "hot_water_remaining": {
+        "name": "Hot water remaining",
+        "state_attributes": {
+          "present_energy_level": {
+            "name": "Present energy level"
+          },
+          "total_energy_level": {
+            "name": "Total energy level"
+          }
+        }
       }
     }
   },
