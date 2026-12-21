@@ -5,14 +5,14 @@ speak Bluetooth Low Energy (the heater advertises as `iCOMM-AC000W037XXXXXX`, wh
 the tail is the serial number). It talks to the heater locally over Bluetooth. No
 cloud account is needed.
 
-> **This is the `hpts66-testing` branch of a fork.** It adds HPTS-66 (firmware 6.0)
-> support and an experimental hot water remaining sensor, and pins the library to
-> the matching test branch of
-> [brianthedavis/aosmith-ble](https://github.com/brianthedavis/aosmith-ble/tree/hpts66-testing).
-> To try it, add `https://github.com/brianthedavis/ha-aosmith-ble` as a custom
-> repository (category Integration) in place of the upstream one. Report results and
-> issues on this fork. The changes are proposed upstream; until they merge, this
-> branch does not get upstream updates.
+> **HPTS-66 firmware 6.0 testing fork.** Based on
+> [Brian's integration](https://github.com/brianthedavis/ha-aosmith-ble/tree/hpts66-testing)
+> with its experimental hot water remaining sensor. The
+> [pinned library](https://github.com/cmonteiro128/aosmith-ble/commit/298cac6ebca45763583505ff9ab1f43aa6db288c)
+> also enables hardware-verified setpoint writes on firmware 6.0.
+> Add `https://github.com/cmonteiro128/ha-aosmith-ble` as a HACS custom
+> integration in place of the upstream repository. This branch requires
+> manual updates when upstream changes.
 
 ## Disclaimer
 

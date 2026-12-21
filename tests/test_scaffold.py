@@ -31,7 +31,7 @@ def test_manifest_matches_spec() -> None:
     assert manifest["name"] == "A. O. Smith BLE"
     assert manifest["codeowners"] == ["@stumpylog"]
     assert manifest["requirements"] == [
-        "aosmith-ble @ https://github.com/brianthedavis/aosmith-ble/archive/3f6345b1a070c3f4f00f7a76158755710ff22057.zip"
+        "aosmith-ble @ https://github.com/cmonteiro128/aosmith-ble/archive/298cac6ebca45763583505ff9ab1f43aa6db288c.zip"
     ]
     assert manifest["dependencies"] == ["bluetooth_adapters"]
     assert manifest["bluetooth"] == [{"local_name": "iCOMM-*", "connectable": True}]

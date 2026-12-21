@@ -20,7 +20,7 @@ dev = [
 ]
 
 [tool.uv]
-sources.aosmith-ble = { git = "https://github.com/brianthedavis/aosmith-ble", rev = "3f6345b1a070c3f4f00f7a76158755710ff22057" }
+sources.aosmith-ble = { git = "https://github.com/cmonteiro128/aosmith-ble", rev = "298cac6ebca45763583505ff9ab1f43aa6db288c" }
 
 [tool.ruff]
 target-version = "py314"

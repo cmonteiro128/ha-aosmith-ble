@@ -445,7 +445,7 @@ wheels = [
 [[package]]
 name = "aosmith-ble"
 version = "0.2.0"
-source = { git = "https://github.com/brianthedavis/aosmith-ble?rev=3f6345b1a070c3f4f00f7a76158755710ff22057#3f6345b1a070c3f4f00f7a76158755710ff22057" }
+source = { git = "https://github.com/cmonteiro128/aosmith-ble?rev=298cac6ebca45763583505ff9ab1f43aa6db288c#298cac6ebca45763583505ff9ab1f43aa6db288c" }
 dependencies = [
     { name = "bleak" },
     { name = "bleak-retry-connector" },
@@ -1559,7 +1559,7 @@ dev = [
 [package.metadata.requires-dev]
 dev = [
     { name = "aiousbwatcher", specifier = ">=1.1.2" },
-    { name = "aosmith-ble", git = "https://github.com/brianthedavis/aosmith-ble?rev=3f6345b1a070c3f4f00f7a76158755710ff22057" },
+    { name = "aosmith-ble", git = "https://github.com/cmonteiro128/aosmith-ble?rev=298cac6ebca45763583505ff9ab1f43aa6db288c" },
     { name = "prek" },
     { name = "pytest-homeassistant-custom-component" },
     { name = "ruff" },
